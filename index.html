@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ตำแหน่งบูธสปอนเซอร์ LLL</title>
+<meta name="claude:search" content="A floor plan of a convention centre with numbered pins showing where each sponsor booth of a medical and wellness expo is proposed to sit. Viewers switch between the ground floor halls and the upper meeting floor, tap a pin to read what the sponsor gains from that spot, and a full list below explains every booth. Looks like an annotated exhibition floor plan or booth placement map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#5a6470,#9fb0bb);--panel:light-dark(#e3ecf0,#1a2a32);--line:light-dark(#d5dde2,#2a3d47);--red:#e3120b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+header,main,section{max-width:1240px;margin:0 auto;padding:0 16px}
+header{padding-top:20px}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 10px}
+h1{font-size:clamp(28px,4.5vw,44px);line-height:1.1;margin:12px 0 8px;font-weight:700}
+.lead{max-width:70ch;margin:0 0 16px;color:var(--mute)}
+.floors{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.floors button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.floors button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,li:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+.map{position:relative;border:1px solid var(--line);background:#fff}
+.map img{display:block;width:100%;height:auto}
+.pin{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 14px/26px "IBM Plex Sans Thai",sans-serif;text-align:center;cursor:pointer;box-shadow:0 1px 4px #0006;padding:0}
+.pin span{display:none;position:absolute;left:32px;top:2px;white-space:nowrap;background:#fff;color:#121212;font-size:12px;line-height:1.4;padding:1px 6px;border:1px solid #0002;pointer-events:none}
+.pin.on{width:40px;height:40px;line-height:36px;font-size:16px;z-index:3;outline:3px solid var(--red)}
+.pin.on span{display:block;left:42px;top:7px;font-weight:700}
+.zone{position:absolute;transform:translate(-50%,-50%);font-size:12px;font-weight:700;color:#121212;background:#ffffffd9;padding:1px 6px;pointer-events:none;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:10px 0 0;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.detail{background:var(--panel);padding:16px;margin-bottom:12px}
+.detail h2{margin:0;font-size:22px;line-height:1.2}
+.detail .t{font-size:13px;font-weight:600;margin:4px 0 8px}
+.detail p{margin:6px 0 0}
+.detail b{font-weight:600}
+ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:6px 4px;line-height:1.35;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+li.on{background:var(--panel)}
+li .n{width:26px;height:26px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;text-align:center;line-height:26px}
+li .nm{font-weight:600}
+li .w{font-size:13px;color:var(--mute)}
+section{margin-top:28px;padding-bottom:36px}
+section h2{font-size:24px;margin:0 0 12px;line-height:1.2}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;border-top:2px solid var(--ink)}
+.rules div{padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}
+.rules b{display:block;font-size:17px}
+.rules p{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.bars div{display:grid;grid-template-columns:7em minmax(0,1fr) 7em;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.bars .b{height:14px;background:var(--panel)}.bars .b i{display:block;height:100%;background:var(--red)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.detail h3{font-size:15px;margin:12px 0 4px}
+.detail ul,.row ul{margin:0;padding-left:1.2em}
+.detail ul li,.row ul li{display:list-item;min-height:0;padding:2px 0;border:0;cursor:auto;grid-template-columns:none}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row:first-child{border-top:2px solid var(--ink)}
+.row b{font-size:17px;margin-left:8px}.row .w{font-size:13px;color:var(--mute);margin-top:4px}
+.row .n{display:inline-block;width:26px;height:26px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;text-align:center;line-height:26px}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr);gap:6px}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.pin span{display:none}.pin.on span{display:block}.pin{width:24px;height:24px;line-height:20px;font-size:12px}}
+@media(prefers-reduced-motion:no-preference){.pin{transition:width .15s,height .15s}}
+</style>
+</head>
+<body>
+<header>
+<span class="tab">LLL Medical Wellness Longevity · KICE ขอนแก่น</span>
+<h1>สปอนเซอร์รายใหญ่ยืนจุดที่คนเห็นก่อน แล้วดึงคนเดินลึกเข้าไปในแต่ละ Hall</h1>
+<p class="lead">ประตูหลักเปิดตรงเข้ารอยต่อ Hall 1 กับ Hall 2 เลยวาง Siemens (Title) ไว้กลาง Hall 2 ตรงหน้าคนที่เดินเข้ามา แต่ละ Hall มีสปอนเซอร์ตัวหลักไว้หน้าประตู 1 ราย และมีจุดดึงคน (เวที/เดโม) ไว้ด้านในสุด กดหมุดเพื่อดูว่าสปอนเซอร์ได้อะไรจากจุดนั้น หรือเลื่อนลงไปอ่านครบทุกบูธ</p>
+<div class="floors" role="group" aria-label="เลือกชั้น">
+<button id="b1" aria-pressed="true">ชั้น 1 · Hall 1-3</button>
+<button id="b2" aria-pressed="false">ชั้น 2 · ห้องประชุม M1-M7</button>
+</div>
+</header>
+<main>
+<div>
+<div class="map" id="map"></div>
+<div class="legend" id="legend"></div>
+</div>
+<aside>
+<div class="detail" id="detail"></div>
+<ol id="list"></ol>
+</aside>
+</main>
+<section>
+<h2>หลักที่ใช้เลือกตำแหน่ง</h2>
+<div class="rules">
+<div><b>Title อยู่ในสายตาแรก</b><p>Siemens กลาง Hall 2 ตรงแนวประตูหลัก และมีป้าย Presented by ที่ Sponsor Wall กับบันไดเลื่อนขึ้นห้องสัมมนา</p></div>
+<div><b>Diamond เป็นบูธเกาะหน้าประตู</b><p>AIA คุมประตู Hall 1 ส่วน J&amp;J อยู่หลัง Siemens ใน Hall 2 และได้มุมหน้าห้องสัมมนาที่หมอเดินผ่าน</p></div>
+<div><b>Platinum อยู่ริมทางเดินหลัก</b><p>Nestlé กับ L'Oréal ตามทางเดินหลัก Hall 1 ส่วน VitalLife เป็นบูธแรกของ Hall 3</p></div>
+<div><b>Gold เป็นบูธมุม เปิด 2 ด้าน</b><p>Illumina กับ Oura ประกบปากทาง Hall 2 ส่วน Schneider อยู่รอยต่อ Hall 1 กับ Hall 2</p></div>
+<div><b>จุดดึงคนอยู่ด้านในสุด</b><p>เวที Move ของ Fitness First และหอผู้ป่วยหุ่นยนต์อยู่ท้าย Hall เพื่อให้คนเดินผ่านบูธทุกแถว</p></div>
+<div><b>โซนเงียบแยกจากเสียงดัง</b><p>บูธ Mind &amp; Sleep ของ รพ.ศรีนครินทร์อยู่มุมหลังซ้าย ห่างจากเวทีออกกำลังกาย</p></div>
+</div>
+<h2 style="margin-top:28px">ทุกบูธ: สปอนเซอร์ได้อะไรจากตำแหน่งนี้</h2>
+<div id="all"></div>
+<h2 style="margin-top:28px">พื้นที่บูธสปอนเซอร์เทียบกับขนาดแต่ละ Hall</h2>
+<div class="bars" id="bars"></div>
+<p class="note">ขนาดบูธตามแพ็กเกจ (Title 72, Diamond 48, Platinum 36, Gold 24, Silver 12 ตร.ม.) พื้นที่ Hall จากแผนผัง KICE · ตำแหน่งเป็นข้อเสนอ ยังต้องเช็กกับผังเสา ทางหนีไฟ และระบบไฟของสถานที่</p>
+</section>
+<script>
+{
+const T={Title:'#e3120b',Diamond:'#2e6f8e',Platinum:'#4a4f8c',Gold:'#b8860b',Silver:'#6f7c88',Partner:'#2f7d4f'};
+const F={1:{img:'f1.jpg',w:1460,h:1400,z:[['Hall 1 · Wellness & Lifestyle',29,15],['Hall 2 · Medical Innovation',61.5,15],['Hall 3 · Longevity Science',84.5,15],['Pre-function',50,59]]},
+2:{img:'f2.jpg',w:1366,h:813,z:[['M1 ห้องตรวจ',23.5,9],['M2 Pitching',37,9],['M3-5 ห้องสัมมนา',60,9],['M6 Lounge',72,22],['M7 Matching',79.5,22]]}};
+const P=[
+[1,'Title','Siemens Healthineers',61.3,47,'Hall 2 กลางโถง ตรงแนวประตูหลัก','บูธเกาะ 72 ตร.ม. เปิด 4 ด้าน คนที่เดินเข้าประตูหลักเห็นเป็นบูธแรก ขนาดใหญ่สุดในงานจึงควรอยู่จุดที่คนผ่านมากสุด และใช้ชั้นบนของบูธเป็นห้องประชุมผู้บริหาร รพ.',"ผู้บริหารโรงพยาบาลที่มาเดินงานทุกคนเห็น Siemens เป็นบูธแรก ตรงกับเป้าหมายของ Siemens ที่อยากพบผู้บริหาร รพ. | ได้ภาพ \"เจ้าภาพหลักของงาน\" ต่อหน้าคน ~15,000 คน | เครื่อง CT ของจริงอยู่จุดที่คนผ่านมากที่สุด ยอดคนดูเดโมสูงสุด | ห้อง VIP ชั้นบนอยู่ใจกลางโซนนวัตกรรม ชวนลูกค้าขึ้นไปคุยต่อได้ทันที"],
+[1,'Diamond','Johnson & Johnson MedTech',61.3,28,'Hall 2 ด้านใน ถัดจาก Siemens','ห้องผ่าตัดจำลองดึงคนให้เดินผ่าน Siemens เข้าไปลึกขึ้น และอยู่โซนเทคโนโลยีการแพทย์เดียวกัน ไม่ชนสายตากับ Siemens ตรงประตู',"คนที่เดินเข้าลึกใน Hall 2 คือคนที่ตั้งใจมาดูเทคโนโลยีการแพทย์ ส่วนมากเป็นแพทย์และศัลยแพทย์ ซึ่งเป็นลูกค้าตรงของ J&J | ไม่ต้องแย่งสายตากับ Siemens ที่หน้าประตู | ทางเดินไปหอผู้ป่วยหุ่นยนต์ต้องผ่านบูธนี้ ได้คนที่สนใจหุ่นยนต์ผ่าตัดอยู่แล้ว | ด้านในเงียบกว่า ทำเวิร์กช็อปผ่าตัดจำลองได้จริง"],
+[1,'Diamond','AIA Thailand',39,47,'ปากประตู Hall 1 ฝั่งติดประตูหลัก','บูธเกาะเปิด 4 ด้าน เป็นจุดแรกของโซนสุขภาพทุกวัน และเป็นจุดเริ่มเกมสะสมแต้ม Passport ให้คนเดินต่อไปทั่ว Hall 1',"หน้าประตู Hall 1 คือที่ที่ครอบครัวและผู้สูงอายุทุกคนผ่าน ซึ่งเป็นฐานลูกค้าประกันสุขภาพที่ใหญ่สุดของงาน | เป็นจุดเริ่มเกม Passport ทุกคนต้องมาลงทะเบียนที่ AIA จึงได้รายชื่อลูกค้า (พร้อม PDPA consent) มากที่สุด | ได้ภาพ \"คู่หูสุขภาพของครอบครัว\" ตรงกับแคมเปญ AIA Vitality"],
+[1,'Platinum','Nestlé Health Science',22.6,46,'Hall 1 ทางเดินหลักฝั่งซ้าย ใกล้ประตู','บูธชิมมีคนต่อแถว ต้องอยู่ทางเดินกว้างใกล้ประตู และอยู่ติดโซน Nutrition (ดอยคำ, Biovitt, Hooray)',"คนเพิ่งเข้า Hall ยังไม่เหนื่อยและยังไม่อิ่ม จึงแวะชิมเยอะที่สุด | ทางเดินหลักกว้าง ต่อคิวยาวได้โดยไม่บังทาง | อยู่ติดแบรนด์โภชนาการอื่น คนที่สนใจเรื่องอาหารสุขภาพมารวมกันที่โซนนี้ | ได้แจกตัวอย่างและเก็บรายชื่อผู้สนใจตามเป้าหมาย"],
+[1,'Platinum',"L'Oréal",22.6,33,'Hall 1 ทางเดินหลักฝั่งซ้าย ถัดจาก Nestlé','สแกนผิว AI อยู่โซน Supplement ใกล้ Watsons และ Dr.Pong คนที่ชิมเสร็จเดินต่อมาเจอเลย',"คนที่ผ่านโซน Supplement (Watsons, Dr.Pong) คือคนที่ใช้เงินดูแลตัวเองอยู่แล้ว ตรงกลุ่มลูกค้า L'Oréal | สแกนผิว AI ได้ทั้งข้อมูลผิวและช่องทางติดต่อ เป็นรายชื่อลูกค้าที่คุณภาพสูง | อยู่ทางเดินหลักต่อจาก Nestlé ได้คนเดินต่อเนื่อง"],
+[1,'Gold','Illumina',53.5,51.5,'มุมปากทางเข้า Hall 2 ฝั่งซ้าย','บูธมุมเปิด 2 ด้าน ซุ้ม DNA เรืองแสงเป็นประตูต้อนรับเข้า Hall 2 คู่กับ Oura',"ทุกคนที่เข้า Hall 2 ต้องผ่านปากทางนี้ บูธระดับ Gold จึงได้การมองเห็นใกล้เคียงบูธใหญ่ | อยู่ใกล้ Siemens และ J&J ซึ่งดึงแพทย์และนักวิจัยมา ตรงเป้าหมายภาพผู้นำ Precision Medicine | บูธมุมเปิด 2 ด้าน ซุ้ม DNA เห็นได้จากหลายทิศ"],
+[1,'Gold','Oura',69.2,51.5,'มุมปากทางเข้า Hall 2 ฝั่งขวา','ประกบ Illumina อีกข้าง และอยู่ทางเดินไป Hall 3 คนที่สนใจ Longevity เดินผ่าน',"อยู่บนทางเดินจาก Hall 2 ไป Hall 3 (Longevity) คนที่ผ่านคือคนสนใจเรื่องอายุยืน ซึ่งเป็นลูกค้าหลักของ Oura | อยู่ใกล้ VitalLife ทำแพ็กเกจร่วม (ตรวจอายุชีวภาพ + ใส่แหวนติดตามผล) ได้ | บูธมุมเปิด 2 ด้าน"],
+[1,'Gold','Schneider Electric',46.5,24,'Hall 1 แนวรอยต่อกับ Hall 2','เป็นเทคโนโลยีโรงพยาบาลเหมือน Hall 2 จึงขยับมาริมรอยต่อ (ตามที่เคยแนะนำในแท็บธีมบูธ) ใกล้ผู้บริหาร รพ. ที่มาดู Siemens',"ลูกค้าของ Schneider คือผู้บริหารและวิศวกรโรงพยาบาล ซึ่งอยู่ใน Hall 2 ถ้าวางกลาง Hall 1 จะเจอแต่ประชาชนทั่วไปที่ไม่ใช่ลูกค้า | อยู่ริมรอยต่อ คนที่ดู Siemens เดินมาถึงง่าย | ได้สร้างเครือข่ายโรงพยาบาลตามเป้าหมาย"],
+[1,'Silver','Fitness First + เวที Move',32,21,'Hall 1 ด้านในสุด กลางโถง','เวทีออกกำลังกายทุกชั่วโมงเสียงดังและคนเยอะ วางท้าย Hall เพื่อดึงคนเดินผ่านทุกแถว North Fitness, Supersports, Warrix อยู่รอบเวที',"เวทีเป็นจุดที่คนหยุดดูนานที่สุดใน Hall 1 มีคนดูทุกชั่วโมง | คนที่หยุดดูคือคนที่สนใจออกกำลังกาย ตรงกลุ่มสมาชิกใหม่ | บูธเล็กระดับ Silver แต่ได้คนดูเยอะเพราะผูกกับเวที"],
+[1,'Silver','GuidelineX (AI & Robot Ward)',53.5,21,'Hall 2 ด้านในฝั่งซ้าย','อยู่ในหอผู้ป่วยหุ่นยนต์ซึ่งเป็นจุดดึงคนท้าย Hall 2 ได้คนดูเดโมหุ่นยนต์ด้วย',"บูธเล็กแต่อยู่ในหอผู้ป่วยหุ่นยนต์ซึ่งเป็นไฮไลต์ของ Hall 2 ได้คนดูเท่าบูธใหญ่ | อยู่ใกล้ Siemens และ J&J ที่ดึงผู้บริหาร รพ. มา ตรงเป้าหมายพบโรงพยาบาลและนักลงทุน"],
+[1,'Silver','Novo Nordisk',77.5,40,'Hall 3 ถัดจาก VitalLife','อยู่โซน Longevity Medicine เดียวกัน เน้นความรู้โรคเรื้อรังต่อจากการตรวจอายุชีวภาพ',"คนที่ตรวจอายุชีวภาพที่ VitalLife เสร็จ มักอยากรู้ต่อเรื่องโรคเรื้อรัง เดินมาถึงบูธนี้พอดี | ให้ความรู้ในบรรยากาศวิชาการ ไม่ดูเป็นการขายยา | ได้เครือข่ายแพทย์และนักวิชาการในโซน Longevity"],
+[1,'Platinum','VitalLife (บำรุงราษฎร์)',85,48.5,'ปากประตู Hall 3','บูธแรกของ Hall 3 เป็นตัวดึงคนเข้า Hall ที่ไกลประตูหลักที่สุด จุดตรวจ Biological Age มีคิวทั้งวัน',"เป็นบูธแรกของ Hall 3 จึงได้ภาพ \"เจ้าของธีม Longevity\" ของงาน | Hall 3 มี Exclusive Tour ของผู้ถือบัตร Prime ขึ้นไป ได้เจอกลุ่มกำลังซื้อสูง ซึ่งเป็นลูกค้าแพ็กเกจตรวจสุขภาพของ VitalLife | คิวตรวจยาวทั้งวันกลายเป็นจุดดึงคนเข้า Hall 3"],
+[1,'Partner','รพ.ศรีนครินทร์ (Mind & Sleep)',12.5,21,'Hall 1 มุมหลังซ้าย','โซนเงียบต้องห่างเวทีออกกำลังกายและทางเดินหลัก มุมหลังมีผนังสองด้านช่วยลดเสียง',"มุมเงียบทำให้คนกล้าปรึกษาเรื่องจิตใจและการนอนจริง ได้คนไข้ที่ต้องการความช่วยเหลือจริง | ได้ภาพโรงพยาบาลที่ใส่ใจสุขภาพใจ | ไม่โดนเสียงเวทีออกกำลังกายรบกวน"],
+[1,'Partner','Public Health Plaza (สสส. สธ. สปสช. กรมการแพทย์)',11.5,40,'Hall 1 แนวผนังซ้าย','บูธยาวต่อกันตามผนังได้ทั้งแถว ไม่บังสายตาบูธสปอนเซอร์กลางโถง',"หน่วยงานรัฐได้ลานต่อเนื่องที่ประชาชนเช็กสิทธิ์และประเมินสุขภาพได้ครบในที่เดียว | วางริมผนังไม่บังสายตาบูธสปอนเซอร์กลางโถง สปอนเซอร์ที่จ่ายเงินจึงยังได้ตำแหน่งเด่น"],
+[1,'Title','Sponsor Wall + ซุ้ม Presented by',49.3,66,'Pre-function ตรงหน้าประตูหลัก','จุดถ่ายรูปแรกที่ทุกคนผ่าน โลโก้ทุกระดับตามขนาด Title ใหญ่สุด',"ทุกคนถ่ายรูปและแชร์ต่อออนไลน์ สปอนเซอร์ทุกระดับได้ยอดเห็นฟรีนอกงาน | Title ได้โลโก้ใหญ่สุดตรงจุดแรกที่คนเห็น | ระดับเล็ก (Silver) ได้อยู่ในภาพเดียวกับแบรนด์ใหญ่"],
+[1,'Silver','AIS (Wi-Fi + ช่วยเหลือ)',20.5,64,'Pre-function หน้าประตู Hall 1','จุดบริการทั้งงาน คนต้องเจอตอนลงทะเบียน ไม่ต้องเดินเข้าไปหาใน Hall',"ทุกคนที่ต่อ Wi-Fi ต้องเจอหน้าลงทะเบียนของ AIS เท่ากับได้คนรู้จักแบรนด์เกือบทั้งงาน | ระบบที่รองรับคนหมื่นคนได้ใช้เป็นตัวอย่างขายให้โรงพยาบาล ตรงเป้าหมาย B2B"],
+[1,'Silver','Visa (เติมเงิน/จ่ายแบบแตะ)',68.5,64,'Pre-function ทางไป Hall 2-3','อยู่ระหว่างทางเข้าและฟู้ดฮอลล์ คนผ่านก่อนเริ่มใช้จ่ายในงาน',"คนผูกบัตรหรือเติมเงินที่นี่ก่อนเข้าไปซื้อของ ทุกการจ่ายในงานจึงผ่าน Visa | ได้ทั้งข้อมูลการใช้จ่ายและร้านค้าที่อยากใช้ระบบต่อ ตรงเป้าหมายเครือข่ายร้านค้า"],
+[2,'Title','บันไดเลื่อน + ป้าย Siemens',36.5,31,'จุดขึ้นบันไดเลื่อนชั้น 2','ทุกคนที่ขึ้นไปสัมมนาผ่านจุดนี้ Title ได้ปรากฏทั้งสองชั้น',"แพทย์และผู้บริหารที่ไปฟังสัมมนาเห็นโลโก้ Siemens ทุกครั้งที่ขึ้นลง ตลอด 3 วัน | Title มีตัวตนทั้งในโซนนิทรรศการและโซนวิชาการ"],
+[2,'Diamond','J&J MedTech มุมเทคโนโลยีผ่าตัด',57,31,'หน้าประตูห้องสัมมนา M3-5','ผู้ฟังสัมมนาส่วนใหญ่เป็นหมอและศัลยแพทย์ ซึ่งเป็นกลุ่มเป้าหมายของ J&J ตรงๆ',"ผู้ฟังสัมมนาเป็นแพทย์ และมี session ผ่าตัดลิ้นหัวใจ ผ่าตัดปอดด้วยหุ่นยนต์ ผ่าตัดไทรอยด์ผ่านกล้อง ตรงสินค้า J&J ทุกหัวข้อ | ช่วงพัก 10 นาทีคนออกมายืนหน้าห้องพอดี ได้คุยกับศัลยแพทย์ตัวจริง"],
+[2,'Platinum','Nestlé จุดพักเบรก',82.5,37,'Pre-function ชั้น 2 ฝั่งขวา','สัมมนามีช่วงพัก 15 ครั้งตลอดงาน ได้เสิร์ฟเครื่องดื่มให้คนตรงหน้าทุกเบรก',"สัมมนามีช่วงพัก 15 ครั้งใน 3 วัน คนออกมารวมที่จุดนี้ทุกครั้ง | ได้ให้แพทย์ลองชิมผลิตภัณฑ์โภชนาการทางการแพทย์ ซึ่งแพทย์เป็นคนแนะนำต่อให้คนไข้"],
+[2,'Platinum','VitalLife Wellness Corner',72,13,'ใน M6 Lounge','Lounge เปิดให้สปอนเซอร์ Platinum ขึ้นไป แขก VIP และวิทยากร ซึ่งเป็นลูกค้าแพ็กเกจตรวจระดับสูงของ VitalLife',"ได้คุยกับแขก VVIP วิทยากร และผู้ถือบัตร Signature ในบรรยากาศส่วนตัว ซึ่งเป็นลูกค้าแพ็กเกจราคาสูงของ VitalLife | Lounge มีมุม Wellness อยู่แล้ว เข้ากับแบรนด์พอดี"]
+];
+let fl=1,sel=0;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function draw(){
+const f=F[fl],items=P.map((p,i)=>[i,...p]).filter(p=>p[1]==fl);
+if(!items.some(p=>p[0]==sel))sel=items[0][0];
+$('map').innerHTML=`<img src="${f.img}" alt="แผนผังชั้น ${fl}" width="${f.w}" height="${f.h}">`+
+f.z.map(z=>`<div class="zone" style="left:${z[1]}%;top:${z[2]}%">${z[0]}</div>`).join('')+
+items.map((p,k)=>`<button class="pin${p[0]==sel?' on':''}" data-i="${p[0]}" style="left:${p[4]}%;top:${p[5]}%;background:${T[p[2]]}" aria-label="${esc(p[3])}">${k+1}<span>${esc(p[3])}</span></button>`).join('');
+$('list').innerHTML=items.map((p,k)=>`<li tabindex="0" class="${p[0]==sel?'on':''}" data-i="${p[0]}"><span class="n" style="background:${T[p[2]]}">${k+1}</span><span><span class="nm">${esc(p[3])}</span><br><span class="w">${p[2]} · ${esc(p[6])}</span></span></li>`).join('');
+const p=P[sel];
+$('detail').innerHTML=`<h2>${esc(p[2])}</h2><div class="t" style="color:${T[p[1]]}">ระดับ ${p[1]} · ${esc(p[5])}</div><h3>สปอนเซอร์ได้อะไรจากจุดนี้</h3><ul>${p[7].split(' | ').map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>เหตุผลด้านผังงาน</h3><p>${esc(p[6])}</p>`;
+$('b1').setAttribute('aria-pressed',fl==1);$('b2').setAttribute('aria-pressed',fl==2);
+}
+function pick(e){const t=e.target.closest('[data-i]');if(t){sel=+t.dataset.i;draw();}}
+$('map').addEventListener('click',pick);$('list').addEventListener('click',pick);
+$('list').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e);}});
+$('b1').addEventListener('click',()=>{fl=1;draw();});$('b2').addEventListener('click',()=>{fl=2;draw();});
+$('legend').innerHTML=Object.entries(T).map(([k,c])=>`<span><i style="background:${c}"></i>${k=='Partner'?'Supporting Partner':k}</span>`).join('');
+const H=[['Hall 1',3507,48+36+36+24+12],['Hall 2',2000,72+48+24+24+12],['Hall 3',2000,36+12]];
+$('bars').innerHTML=H.map(h=>`<div><span>${h[0]}</span><span class="b"><i style="width:${(h[2]/h[1]*100*5).toFixed(1)}%"></i></span><span>${h[2]} / ${h[1].toLocaleString()} ตร.ม.</span></div>`).join('')+'<p class="note" style="margin:4px 0 0">แถบขยาย 5 เท่าให้เห็นสัดส่วน · บูธสปอนเซอร์ใช้พื้นที่ไม่ถึง 10% ของแต่ละ Hall เหลือที่ให้ผู้ออกบูธทั่วไปเยอะ</p>';
+$('all').innerHTML=P.map((p,i)=>`<div class="row"><div><span class="n" style="background:${T[p[1]]}">${p[0]==1?P.filter((q,j)=>q[0]==1&&j<=i).length:P.filter((q,j)=>q[0]==2&&j<=i).length}</span><b>${esc(p[2])}</b><div class="w">${p[1]} · ชั้น ${p[0]} · ${esc(p[5])}</div></div><ul>${p[7].split(' | ').map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+draw();
+}
+</script>
+</body>
+</html>
