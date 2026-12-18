@@ -92,7 +92,7 @@ $('info').innerHTML=`${X}<h2>${esc(name)}</h2><div class="t" style="color:${col}
 function intro(){hl.visible=false;document.querySelectorAll('#plist li').forEach(li=>li.classList.remove('on'));$('info').innerHTML=`<h2>กดห้องหรือหมุดเพื่อดูข้อมูล</h2><p>ห้องสีส้มคือห้องประชุม M1-M7 กดเพื่อดูว่าใช้ทำอะไร หมุด 18-21 คือจุดของสปอนเซอร์บนชั้น 2 (ต่อจากหมุด 1-17 ของชั้น 1)</p>`}
 $('info').addEventListener('click',e=>{if(e.target.closest('.x'))intro()});
 $('plist').innerHTML=S.map(s=>`<li tabindex="0" data-n="${s[9]}"><span class="num" style="background:${hx(TIER[s[2]])}">${s[9]}</span><span><b>${esc(s[0])} · ${esc(s[1])}</b><br>${esc(s[10])}</span></li>`).join('');
-const V={'ภาพรวม':[[60,52,92],[60,0,32]],'มุมบน':[[60,140,40],[60,0,34]],'ห้อง M1-M2':[[30,30,62],[30,0,12]],'ห้อง M3-M7':[[80,30,62],[80,0,12]]};
+const V={'ภาพรวม':[[58,58,100],[58,0,32]],'มุมบน':[[60,140,40],[60,0,34]],'ห้อง M1-M2':[[30,30,62],[30,0,12]],'ห้อง M3-M7':[[80,30,62],[80,0,12]]};
 let anim=null;
 function go(k){const [p,t]=V[k];const p0=cam.position.clone(),t0=ctl.target.clone(),P1=new THREE.Vector3(...p),T1=new THREE.Vector3(...t),st=performance.now(),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;anim=n=>{const a=rm?1:Math.min(1,(n-st)/700),e=a<.5?2*a*a:1-(-2*a+2)**2/2;cam.position.lerpVectors(p0,P1,e);ctl.target.lerpVectors(t0,T1,e);if(a>=1)anim=null};document.querySelectorAll('#views button:not(#fac)').forEach(b=>b.classList.toggle('on',b.textContent===k))}
 $('views').innerHTML=Object.keys(V).filter(k=>k!=='_').map(k=>`<button>${k}</button>`).join('')+'<button id="fac" class="on" aria-pressed="true">ป้ายสิ่งอำนวยความสะดวก</button>';
