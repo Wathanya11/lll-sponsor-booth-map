@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ผังงาน 3D LLL</title>
+<meta name="claude:search" content="A rough 3D model of an expo floor with three exhibition halls, blank booth plots and larger coloured sponsor booths. Viewers rotate and zoom the model, jump to each hall, and tap any booth to see whose it is and why it sits there. Resembles an interactive trade show floor plan.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#121212;--red:#e3120b;--panel:#ffffffee}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#dfe6ea;font:15px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;color:var(--ink)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top{position:fixed;left:0;right:0;top:0;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+.top>*{pointer-events:auto}
+h1{margin:0 8px 0 0;font-size:20px;line-height:1.2;background:var(--panel);padding:6px 10px}
+h1 small{display:block;font-size:12px;font-weight:400;color:#5a6470}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font:inherit;font-weight:600;min-height:40px;padding:0 12px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.btns button.on{background:var(--ink);color:#fff}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn2{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;background:#e3120b;color:#fff;font-weight:600;text-decoration:none}
+#info{position:fixed;left:14px;bottom:14px;width:min(420px,calc(100% - 28px));max-height:52vh;overflow:auto;background:var(--panel);padding:14px 16px;border-top:4px solid var(--ink);box-shadow:0 2px 12px #0002}
+#info h2{margin:0;font-size:20px;line-height:1.25}
+#info .t{font-size:13px;font-weight:600;margin:2px 0 6px}
+#info ul{margin:6px 0 0;padding-left:1.2em}#info p{margin:6px 0 0}
+#info .x{float:right;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;min-width:32px;min-height:32px}
+.legend{position:fixed;right:14px;bottom:14px;background:var(--panel);padding:8px 12px;font-size:13px;display:grid;gap:2px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border:1px solid #0003}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:18px}
+@media(max-width:700px){.legend{display:none}h1{font-size:17px}.btns button{min-height:36px;padding:0 9px;font-size:14px}#info{max-height:42vh}}
+</style>
+</head>
+<body>
+<div id="load">กำลังโหลดผัง 3D…</div>
+<canvas id="c"></canvas>
+<div class="top">
+<h1>ผังงาน LLL · KICE ชั้น 1<small>ผังคร่าวๆ · ลากเพื่อหมุน · ซูมด้วยสกรอลล์/สองนิ้ว · กดที่บูธเพื่อดูข้อมูล</small></h1>
+<div class="btns" id="views"></div>
+<a class="btn2" href="index.html">แผนที่ 2D + เหตุผล</a>
+</div>
+<div id="info"></div>
+<div class="legend" id="legend"></div>
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script>
+{
+const BEN=["ผู้บริหารโรงพยาบาลที่มาเดินงานทุกคนเห็น Siemens เป็นบูธแรก ตรงกับเป้าหมายของ Siemens ที่อยากพบผู้บริหาร รพ. | ได้ภาพ \"เจ้าภาพหลักของงาน\" ต่อหน้าคน ~15,000 คน | เครื่อง CT ของจริงอยู่จุดที่คนผ่านมากที่สุด ยอดคนดูเดโมสูงสุด | ห้อง VIP ชั้นบนอยู่ใจกลางโซนนวัตกรรม ชวนลูกค้าขึ้นไปคุยต่อได้ทันที", "คนที่เดินเข้าลึกใน Hall 2 คือคนที่ตั้งใจมาดูเทคโนโลยีการแพทย์ ส่วนมากเป็นแพทย์และศัลยแพทย์ ซึ่งเป็นลูกค้าตรงของ J&J | ไม่ต้องแย่งสายตากับ Siemens ที่หน้าประตู | ทางเดินไปหอผู้ป่วยหุ่นยนต์ต้องผ่านบูธนี้ ได้คนที่สนใจหุ่นยนต์ผ่าตัดอยู่แล้ว | ด้านในเงียบกว่า ทำเวิร์กช็อปผ่าตัดจำลองได้จริง", "หน้าประตู Hall 1 คือที่ที่ครอบครัวและผู้สูงอายุทุกคนผ่าน ซึ่งเป็นฐานลูกค้าประกันสุขภาพที่ใหญ่สุดของงาน | เป็นจุดเริ่มเกม Passport ทุกคนต้องมาลงทะเบียนที่ AIA จึงได้รายชื่อลูกค้า (พร้อม PDPA consent) มากที่สุด | ได้ภาพ \"คู่หูสุขภาพของครอบครัว\" ตรงกับแคมเปญ AIA Vitality", "คนเพิ่งเข้า Hall ยังไม่เหนื่อยและยังไม่อิ่ม จึงแวะชิมเยอะที่สุด | ทางเดินหลักกว้าง ต่อคิวยาวได้โดยไม่บังทาง | อยู่ติดแบรนด์โภชนาการอื่น คนที่สนใจเรื่องอาหารสุขภาพมารวมกันที่โซนนี้ | ได้แจกตัวอย่างและเก็บรายชื่อผู้สนใจตามเป้าหมาย", "คนที่ผ่านโซน Supplement (Watsons, Dr.Pong) คือคนที่ใช้เงินดูแลตัวเองอยู่แล้ว ตรงกลุ่มลูกค้า L'Oréal | สแกนผิว AI ได้ทั้งข้อมูลผิวและช่องทางติดต่อ เป็นรายชื่อลูกค้าที่คุณภาพสูง | อยู่ทางเดินหลักต่อจาก Nestlé ได้คนเดินต่อเนื่อง", "ทุกคนที่เข้า Hall 2 ต้องผ่านปากทางนี้ บูธระดับ Gold จึงได้การมองเห็นใกล้เคียงบูธใหญ่ | อยู่ใกล้ Siemens และ J&J ซึ่งดึงแพทย์และนักวิจัยมา ตรงเป้าหมายภาพผู้นำ Precision Medicine | บูธมุมเปิด 2 ด้าน ซุ้ม DNA เห็นได้จากหลายทิศ", "อยู่บนทางเดินจาก Hall 2 ไป Hall 3 (Longevity) คนที่ผ่านคือคนสนใจเรื่องอายุยืน ซึ่งเป็นลูกค้าหลักของ Oura | อยู่ใกล้ VitalLife ทำแพ็กเกจร่วม (ตรวจอายุชีวภาพ + ใส่แหวนติดตามผล) ได้ | บูธมุมเปิด 2 ด้าน", "ลูกค้าของ Schneider คือผู้บริหารและวิศวกรโรงพยาบาล ซึ่งอยู่ใน Hall 2 ถ้าวางกลาง Hall 1 จะเจอแต่ประชาชนทั่วไปที่ไม่ใช่ลูกค้า | อยู่ริมรอยต่อ คนที่ดู Siemens เดินมาถึงง่าย | ได้สร้างเครือข่ายโรงพยาบาลตามเป้าหมาย", "เวทีเป็นจุดที่คนหยุดดูนานที่สุดใน Hall 1 มีคนดูทุกชั่วโมง | คนที่หยุดดูคือคนที่สนใจออกกำลังกาย ตรงกลุ่มสมาชิกใหม่ | บูธเล็กระดับ Silver แต่ได้คนดูเยอะเพราะผูกกับเวที", "บูธเล็กแต่อยู่ในหอผู้ป่วยหุ่นยนต์ซึ่งเป็นไฮไลต์ของ Hall 2 ได้คนดูเท่าบูธใหญ่ | อยู่ใกล้ Siemens และ J&J ที่ดึงผู้บริหาร รพ. มา ตรงเป้าหมายพบโรงพยาบาลและนักลงทุน", "คนที่ตรวจอายุชีวภาพที่ VitalLife เสร็จ มักอยากรู้ต่อเรื่องโรคเรื้อรัง เดินมาถึงบูธนี้พอดี | ให้ความรู้ในบรรยากาศวิชาการ ไม่ดูเป็นการขายยา | ได้เครือข่ายแพทย์และนักวิชาการในโซน Longevity", "เป็นบูธแรกของ Hall 3 จึงได้ภาพ \"เจ้าของธีม Longevity\" ของงาน | Hall 3 มี Exclusive Tour ของผู้ถือบัตร Prime ขึ้นไป ได้เจอกลุ่มกำลังซื้อสูง ซึ่งเป็นลูกค้าแพ็กเกจตรวจสุขภาพของ VitalLife | คิวตรวจยาวทั้งวันกลายเป็นจุดดึงคนเข้า Hall 3", "มุมเงียบทำให้คนกล้าปรึกษาเรื่องจิตใจและการนอนจริง ได้คนไข้ที่ต้องการความช่วยเหลือจริง | ได้ภาพโรงพยาบาลที่ใส่ใจสุขภาพใจ | ไม่โดนเสียงเวทีออกกำลังกายรบกวน", "หน่วยงานรัฐได้ลานต่อเนื่องที่ประชาชนเช็กสิทธิ์และประเมินสุขภาพได้ครบในที่เดียว | วางริมผนังไม่บังสายตาบูธสปอนเซอร์กลางโถง สปอนเซอร์ที่จ่ายเงินจึงยังได้ตำแหน่งเด่น", "ทุกคนถ่ายรูปและแชร์ต่อออนไลน์ สปอนเซอร์ทุกระดับได้ยอดเห็นฟรีนอกงาน | Title ได้โลโก้ใหญ่สุดตรงจุดแรกที่คนเห็น | ระดับเล็ก (Silver) ได้อยู่ในภาพเดียวกับแบรนด์ใหญ่", "ทุกคนที่ต่อ Wi-Fi ต้องเจอหน้าลงทะเบียนของ AIS เท่ากับได้คนรู้จักแบรนด์เกือบทั้งงาน | ระบบที่รองรับคนหมื่นคนได้ใช้เป็นตัวอย่างขายให้โรงพยาบาล ตรงเป้าหมาย B2B", "คนผูกบัตรหรือเติมเงินที่นี่ก่อนเข้าไปซื้อของ ทุกการจ่ายในงานจึงผ่าน Visa | ได้ทั้งข้อมูลการใช้จ่ายและร้านค้าที่อยากใช้ระบบต่อ ตรงเป้าหมายเครือข่ายร้านค้า", "แพทย์และผู้บริหารที่ไปฟังสัมมนาเห็นโลโก้ Siemens ทุกครั้งที่ขึ้นลง ตลอด 3 วัน | Title มีตัวตนทั้งในโซนนิทรรศการและโซนวิชาการ", "ผู้ฟังสัมมนาเป็นแพทย์ และมี session ผ่าตัดลิ้นหัวใจ ผ่าตัดปอดด้วยหุ่นยนต์ ผ่าตัดไทรอยด์ผ่านกล้อง ตรงสินค้า J&J ทุกหัวข้อ | ช่วงพัก 10 นาทีคนออกมายืนหน้าห้องพอดี ได้คุยกับศัลยแพทย์ตัวจริง", "สัมมนามีช่วงพัก 15 ครั้งใน 3 วัน คนออกมารวมที่จุดนี้ทุกครั้ง | ได้ให้แพทย์ลองชิมผลิตภัณฑ์โภชนาการทางการแพทย์ ซึ่งแพทย์เป็นคนแนะนำต่อให้คนไข้", "ได้คุยกับแขก VVIP วิทยากร และผู้ถือบัตร Signature ในบรรยากาศส่วนตัว ซึ่งเป็นลูกค้าแพ็กเกจราคาสูงของ VitalLife | Lounge มีมุม Wellness อยู่แล้ว เข้ากับแบรนด์พอดี"];
+const TIER={Title:0xe3120b,Diamond:0x2e6f8e,Platinum:0x4a4f8c,Gold:0xc99a06,Silver:0x8a96a3,Partner:0x2f7d4f};
+const TN={Title:'Title',Diamond:'Diamond',Platinum:'Platinum',Gold:'Gold',Silver:'Silver',Partner:'Supporting Partner'};
+// halls: x range (m), depth 0..55.4
+const H=[{n:1,x0:0,x1:63.3,name:'Hall 1 · Wellness & Lifestyle',col:0xe8f1e4},{n:2,x0:63.3,x1:99.3,name:'Hall 2 · Medical Innovation',col:0xe3edf5},{n:3,x0:99.3,x1:135.3,name:'Hall 3 · Longevity Science',col:0xefe8f3}];
+const D=55.4;
+// sponsors: code,name,tier,x,z,w,d,height,where,benefitIndex
+const S=[
+['SIE','Siemens Healthineers','Title',81.3,40,9,8,6,'Hall 2 กลางโถง ตรงแนวประตูหลัก · 72 ตร.ม. เกาะ 2 ชั้น',0],
+['JNJ','Johnson & Johnson MedTech','Diamond',81.3,20,8,6,4,'Hall 2 ด้านใน ถัดจาก Siemens · 48 ตร.ม. เกาะ',1],
+['AIA','AIA Thailand','Diamond',48,43,8,6,4,'ปากประตู Hall 1 ฝั่งติดประตูหลัก · 48 ตร.ม. เกาะ',2],
+['NES','Nestlé Health Science','Platinum',22,43,6,6,3.5,'Hall 1 ทางเดินหลักฝั่งซ้าย ใกล้ประตู · 36 ตร.ม.',3],
+['LOR',"L'Oréal",'Platinum',22,25,6,6,3.5,'Hall 1 ทางเดินหลัก ถัดจาก Nestlé · 36 ตร.ม.',4],
+['ILM','Illumina','Gold',69.5,50,6,4,3.2,'มุมปากทางเข้า Hall 2 ฝั่งซ้าย · 24 ตร.ม.',5],
+['OUR','Oura','Gold',93.3,50,6,4,3.2,'มุมปากทางเข้า Hall 2 ฝั่งขวา · 24 ตร.ม.',6],
+['SCH','Schneider Electric','Gold',59.3,10,6,4,3.2,'Hall 1 แนวรอยต่อกับ Hall 2 · 24 ตร.ม.',7],
+['FIT','Fitness First + เวที Move','Silver',36,7,14,8,1.2,'Hall 1 ด้านในสุด · เวที + บูธ 12 ตร.ม.',8],
+['GLX','GuidelineX · Robot Ward','Silver',72,8,12,9,3,'Hall 2 ด้านในฝั่งซ้าย · ในหอผู้ป่วยหุ่นยนต์',9],
+['NOV','Novo Nordisk','Silver',107,33,4,3,3,'Hall 3 ถัดจาก VitalLife · 12 ตร.ม.',10],
+['VTL','VitalLife (บำรุงราษฎร์)','Platinum',117.3,44,6,6,3.5,'ปากประตู Hall 3 · 36 ตร.ม.',11],
+['SRI','รพ.ศรีนครินทร์ Mind & Sleep','Partner',8,8,10,7,3,'Hall 1 มุมหลังซ้าย (โซนเงียบ)',12],
+['GOV','Public Health Plaza (สสส. สธ. สปสช. กรมการแพทย์)','Partner',3.5,34,4,22,2.8,'Hall 1 แนวผนังซ้าย บูธต่อกัน',13],
+['WALL','Sponsor Wall + ซุ้ม Presented by','Title',63.5,70,14,1,4.5,'Pre-function ตรงหน้าประตูหลัก',14],
+['AIS','AIS (Wi-Fi + ช่วยเหลือ)','Silver',19,68,4,3,2.6,'Pre-function หน้าประตู Hall 1',15],
+['VSA','Visa (เติมเงิน/จ่ายแบบแตะ)','Silver',95,68,4,3,2.6,'Pre-function ทางไป Hall 2-3',16]
+];
+// feature zones (non-sponsor, not booths)
+const Z=[
+['Research Gallery (งานวิจัย 10 ชิ้น)',110,12,18,8,0xd9cde6],
+['World Longevity Pavilion (15 ประเทศ)',122,26,16,16,0xd9cde6],
+['Healing Arts',126,8,12,8,0xd9cde6]
+];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cv=$('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene();sc.background=new THREE.Color(0xdfe6ea);
+const cam=new THREE.PerspectiveCamera(45,1,0.5,800);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.47;ctl.minDistance=12;ctl.maxDistance=260;
+sc.add(new THREE.HemisphereLight(0xffffff,0x9aa4aa,0.9));
+const sun=new THREE.DirectionalLight(0xffffff,0.55);sun.position.set(40,90,60);sc.add(sun);
+const box=(w,h,d,col,o={})=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:col,transparent:o.op!=null,opacity:o.op??1}));return m};
+const edges=(m,col=0x333333)=>{const l=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.55}));m.add(l);return l};
+function label(text,o={}){const fs=o.fs||64,pad=18,c=document.createElement('canvas'),x=c.getContext('2d');x.font=`700 ${fs}px "IBM Plex Sans Thai",sans-serif`;const w=Math.ceil(x.measureText(text).width)+pad*2,h=fs+pad*1.4;c.width=w;c.height=h;x.font=`700 ${fs}px "IBM Plex Sans Thai",sans-serif`;if(o.bg!==null){x.fillStyle=o.bg||'#fff';x.fillRect(0,0,w,h)}x.fillStyle=o.col||'#121212';x.textBaseline='middle';x.fillText(text,pad,h/2+2);const t=new THREE.CanvasTexture(c);t.anisotropy=4;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:o.dt??true}));const k=(o.size||1.6)/h;s.scale.set(w*k,h*k,1);return s}
+const pick=[];
+// ground + prefunction
+const g=box(170,0.2,110,0xf3f5f6);g.position.set(62,-0.15,45);sc.add(g);
+const pf=box(132,0.12,19.4,0xf4efe6);pf.position.set(61,0,65.1);sc.add(pf);edges(pf,0x9a8f80);
+const pfl=label('Pre-function',{size:2.2,bg:null,col:'#6b5d4a'});pfl.position.set(40,1.2,62);sc.add(pfl);
+// entrance arch tunnel (inspired by ref)
+const ringCols=[0x1d3fbf,0x6cc04a,0x1d3fbf,0xf2c230,0x1d3fbf];
+ringCols.forEach((c,i)=>{const r=new THREE.Mesh(new THREE.TorusGeometry(4.2,0.35,10,40,Math.PI),new THREE.MeshLambertMaterial({color:c}));r.position.set(63.5,0,77+i*2.2);sc.add(r)});
+const ent=label('ENTRANCE · ทางเข้าหลัก',{size:2,bg:'#e3120b',col:'#fff'});ent.position.set(63.5,6.2,82);sc.add(ent);
+// food hall
+const fh=box(22,0.12,36,0xe4dccb);fh.position.set(9,0,93);sc.add(fh);const fhl=label('Food Hall',{size:2,bg:null,col:'#6b5d4a'});fhl.position.set(9,1,93);sc.add(fhl);
+// halls
+H.forEach(h=>{const w=h.x1-h.x0,f=box(w,0.14,D,h.col);f.position.set(h.x0+w/2,0,D/2);sc.add(f);edges(f,0x555555);
+const wall=box(w,7,0.3,0xb9c2c8,{op:.35});wall.position.set(h.x0+w/2,3.5,0);sc.add(wall);
+[h.x0,h.x1].forEach(x=>{const s=box(0.3,7,D,0xb9c2c8,{op:.18});s.position.set(x,3.5,D/2);sc.add(s)});
+const l=label(h.name,{size:2.6,bg:'#121212',col:'#fff'});l.position.set(h.x0+w/2,9,-1);sc.add(l);
+for(let i=0;i<2;i++){const dx=h.x0+w*(i?0.75:0.25),door=box(5,0.16,1.2,0x121212);door.position.set(dx,0.02,D);sc.add(door)}});
+// sponsors
+const res=[];
+S.forEach(s=>{const [code,name,tier,x,z,w,d,ht]=s,col=TIER[tier];
+const grp=new THREE.Group();grp.position.set(x,0,z);sc.add(grp);
+let m;
+if(code==='FIT'){m=box(w,ht,d,col);m.position.y=ht/2;grp.add(m);const st=box(w*0.6,0.4,d*0.6,0x333333);st.position.set(0,ht+0.2,0);grp.add(st);}
+else if(code==='GLX'){m=box(w,0.3,d,0xdfe6ea);m.position.y=0.15;grp.add(m);[[-3.5,-2.5],[3.5,-2.5],[-3.5,2.5],[3.5,2.5]].forEach(([a,b])=>{const bd=box(2,1,1,0xffffff);bd.position.set(a,0.8,b);grp.add(bd);edges(bd)});const k=box(4,ht,3,col);k.position.set(0,ht/2,3);grp.add(k);edges(k);k.userData.s=s;pick.push(k);}
+else if(code==='SIE'){m=box(w,ht/2,d,0xffffff);m.position.y=ht/4;grp.add(m);const up=box(w*0.7,ht/2,d*0.6,col);up.position.y=ht*0.75;grp.add(up);edges(up);up.userData.s=s;pick.push(up);const led=box(w*0.8,2.4,0.2,0x1a2a40);led.position.set(0,1.8,d/2+0.15);grp.add(led);}
+else{m=box(w,ht,d,code==='WALL'?0xffffff:col);m.position.y=ht/2;grp.add(m);
+if(code!=='WALL'&&code!=='GOV'){const fasc=box(w,0.7,d,0xffffff);fasc.position.y=ht+0.35;grp.add(fasc);edges(fasc)}
+if(code==='WALL'){const strip=box(w,0.8,1.05,col);strip.position.y=ht-0.4;grp.add(strip)}}
+edges(m);m.userData.s=s;pick.push(m);
+const l=label(code,{size:code==='SIE'?3.2:2.2,bg:'#'+col.toString(16).padStart(6,'0'),col:'#fff'});l.position.set(0,ht+(code==='SIE'?2.6:2.2),0);grp.add(l);
+res.push([x-w/2,x+w/2,z-d/2,z+d/2]);});
+Z.forEach(([n,x,z,w,d,c])=>{const m=box(w,0.5,d,c);m.position.set(x,0.25,z);sc.add(m);edges(m);m.userData.z=n;pick.push(m);const l=label(n,{size:1.4,bg:'#fff'});l.position.set(x,2.2,z);sc.add(l);res.push([x-w/2,x+w/2,z-d/2,z+d/2])});
+// blank booth grid 3x3, blocks of 2 cols, aisles 3m, cross aisles every 4 rows
+const blank=[],gap=1.6;
+const hit=(a,b,c,e)=>res.some(r=>a<r[1]+gap&&b>r[0]-gap&&c<r[3]+gap&&e>r[2]-gap);
+const L='ABCDEFGHJKLMNPQRSTUV';
+H.forEach(h=>{let ci=0;for(let bx=h.x0+3;bx+6<=h.x1-2.5;bx+=9){for(let side=0;side<2;side++){const x=bx+side*3;let n=0;const letter=L[ci++];
+for(let bz=3;bz+12<=D-5;bz+=15){for(let r=0;r<4;r++){const z=bz+r*3;if(hit(x,x+3,z,z+3))continue;n++;blank.push({code:h.n+letter+String(n).padStart(2,'0'),hall:h.n,x:x+1.5,z:z+1.5});}}}}});
+const bg=new THREE.BoxGeometry(2.85,0.35,2.85),bm=new THREE.MeshLambertMaterial({color:0xffffff});
+const IM=new THREE.InstancedMesh(bg,bm,blank.length),tmp=new THREE.Object3D();
+blank.forEach((b,i)=>{tmp.position.set(b.x,0.25,b.z);tmp.updateMatrix();IM.setMatrixAt(i,tmp.matrix)});
+IM.userData.blank=true;sc.add(IM);pick.push(IM);
+const be=new THREE.LineSegments(new THREE.EdgesGeometry(bg),new THREE.LineBasicMaterial({color:0x9aa4aa}));
+// outline via instanced lines is costly; draw a merged outline set
+{const pos=[];const e=be.geometry.attributes.position.array;blank.forEach(b=>{for(let i=0;i<e.length;i+=3)pos.push(e[i]+b.x,e[i+1]+0.25,e[i+2]+b.z)});const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));sc.add(new THREE.LineSegments(gg,be.material))}
+// highlight
+const hl=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xe3120b,wireframe:true}));hl.visible=false;sc.add(hl);
+const hlab=label(' ',{});hlab.visible=false;sc.add(hlab);
+function showBlank(b){const s=label(b.code,{size:1.6,bg:'#121212',col:'#fff'});hlab.material=s.material;hlab.scale.copy(s.scale);hlab.position.set(b.x,2,b.z);hlab.visible=true;hl.scale.set(3.1,0.6,3.1);hl.position.set(b.x,0.3,b.z);hl.visible=true;
+$('info').innerHTML=`<button class="x" aria-label="ปิด">×</button><h2>บูธ ${esc(b.code)}</h2><div class="t">Hall ${b.hall} · บูธทั่วไป 3×3 ม. (9 ตร.ม.)</div><p>ล็อกว่าง ยังไม่ได้กำหนดผู้ออกบูธ</p>`;}
+function showS(s){const [code,name,tier,x,z,w,d,ht,where,bi]=s;hl.scale.set(w+0.6,ht+1.2,d+0.6);hl.position.set(x,(ht+1.2)/2,z);hl.visible=true;hlab.visible=false;
+const c='#'+TIER[tier].toString(16).padStart(6,'0');
+$('info').innerHTML=`<button class="x" aria-label="ปิด">×</button><h2>${esc(name)}</h2><div class="t" style="color:${c}">${esc(code)} · ระดับ ${TN[tier]}</div><p><b>ตำแหน่ง:</b> ${esc(where)}</p><p><b>สปอนเซอร์ได้อะไรจากจุดนี้</b></p><ul>${BEN[bi].split(' | ').map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;}
+function showZ(n,m){hl.scale.set(m.geometry.parameters.width+0.6,1.2,m.geometry.parameters.depth+0.6);hl.position.copy(m.position);hl.visible=true;hlab.visible=false;$('info').innerHTML=`<button class="x" aria-label="ปิด">×</button><h2>${esc(n)}</h2><div class="t">Hall 3 · พื้นที่นิทรรศการ (ไม่ใช่บูธสปอนเซอร์)</div><p>จัดเป็นนิทรรศการ ยังไม่ได้แบ่งล็อกบูธ</p>`;}
+function intro(){hl.visible=false;hlab.visible=false;$('info').innerHTML=`<h2>กดที่บูธเพื่อดูข้อมูล</h2><p>บูธสีคือสปอนเซอร์ ป้ายเป็นตัวย่อ (เช่น SIE = Siemens) บูธสีขาวเล็กคือล็อกว่างสำหรับผู้ออกบูธทั่วไป ${blank.length} ล็อก ขนาด 3×3 ม.</p><p style="font-size:13px;color:#5a6470">ผังคร่าวๆ ตามขนาด Hall จริงของ KICE ตำแหน่งยังปรับได้</p>`}
+$('info').addEventListener('click',e=>{if(e.target.closest('.x'))intro()});
+// legend
+$('legend').innerHTML=Object.entries(TIER).map(([k,c])=>`<span><i style="background:#${c.toString(16).padStart(6,'0')}"></i>${TN[k]}</span>`).join('')+'<span><i style="background:#fff"></i>บูธทั่วไป (ว่าง)</span>';
+// views
+const V={'ภาพรวม':[[62,78,118],[64,0,38]],'มุมบน':[[64,175,40],[64,0,38]],'Hall 1':[[30,45,95],[30,0,28]],'Hall 2':[[81,40,90],[81,0,28]],'Hall 3':[[117,40,90],[117,0,28]]};
+let anim=null;
+function go(k){const [p,t]=V[k];const p0=cam.position.clone(),t0=ctl.target.clone(),P1=new THREE.Vector3(...p),T1=new THREE.Vector3(...t),st=performance.now(),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;anim=n=>{const a=rm?1:Math.min(1,(n-st)/700),e=a<.5?2*a*a:1-(-2*a+2)**2/2;cam.position.lerpVectors(p0,P1,e);ctl.target.lerpVectors(t0,T1,e);if(a>=1)anim=null};document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.textContent===k))}
+$('views').innerHTML=Object.keys(V).map(k=>`<button>${k}</button>`).join('');
+$('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.textContent)});
+cam.position.set(...V['ภาพรวม'][0]);ctl.target.set(...V['ภาพรวม'][1]);document.querySelector('#views button').classList.add('on');
+// picking
+const rc=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;
+cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=cv.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(mp,cam);const h=rc.intersectObjects(pick,false)[0];if(!h){intro();return}
+if(h.object.userData.blank)showBlank(blank[h.instanceId]);else if(h.object.userData.s)showS(h.object.userData.s);else if(h.object.userData.z)showZ(h.object.userData.z,h.object);});
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();intro();
+$('load').remove();
+R.setAnimationLoop(n=>{if(anim)anim(n);ctl.update();R.render(sc,cam)});
+window.__go=go;window.__showS=i=>showS(S[i]);
+}
+</script>
+</body>
+</html>
