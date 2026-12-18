@@ -25,9 +25,9 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #info .t{font-size:13px;font-weight:600;margin:2px 0 6px}
 #info ul{margin:6px 0 0;padding-left:1.2em}#info p{margin:6px 0 0}
 #info .x{float:right;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;min-width:32px;min-height:32px}
-#side{position:fixed;right:14px;top:70px;bottom:14px;width:300px;display:flex;flex-direction:column;background:var(--panel);box-shadow:0 2px 12px #0002}
+#side{position:fixed;right:14px;top:70px;max-height:calc(100% - 84px);width:300px;display:flex;flex-direction:column;background:var(--panel);box-shadow:0 2px 12px #0002}
 #tg{font:inherit;font-weight:700;min-height:44px;border:0;border-bottom:2px solid var(--ink);background:#fff;text-align:left;padding:0 12px;cursor:pointer}
-#sbody{overflow:auto;flex:1}
+#sbody{overflow:auto;flex:1}#side.c #sbody{display:none}#side.c{width:auto}#tg::after{content:' ▾'}#side.c #tg::after{content:' ▸'}
 #plist{list-style:none;margin:0;padding:0}
 #plist li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:7px 10px;border-bottom:1px solid #0001;cursor:pointer;font-size:13px;line-height:1.35}
 #plist li.on{background:#e3ecf0}#plist li b{font-size:14px}
@@ -49,7 +49,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <a class="btn2" href="index.html">แผนที่ 2D + เหตุผล</a>
 </div>
 <div id="info"></div>
-<aside id="side"><button id="tg" aria-expanded="true">หมุดและเหตุผล</button><div id="sbody"><ol id="plist"></ol><div class="legend" id="legend"></div></div></aside>
+<aside id="side" class="c"><button id="tg" aria-expanded="false">หมุดและเหตุผล (17)</button><div id="sbody"><ol id="plist"></ol><div class="legend" id="legend"></div></div></aside>
 <script src="three.min.js"></script>
 <script src="OrbitControls.js"></script>
 <script>
@@ -155,7 +155,7 @@ function showS(s){const [code,name,tier,x,z,w,d,ht,where,bi]=s;hl.scale.set(w+0.
 const c='#'+TIER[tier].toString(16).padStart(6,'0');
 document.querySelectorAll('#plist li').forEach(li=>li.classList.toggle('on',+li.dataset.i===bi));$('info').innerHTML=`<button class="x" aria-label="ปิด">×</button><h2><span class="num" style="background:${c}">${bi+1}</span>${esc(name)}</h2><div class="t" style="color:${c}">${esc(code)} · ระดับ ${TN[tier]}</div><p><b>ตำแหน่ง:</b> ${esc(where)}</p><p><b>ทำไมต้องตรงนี้:</b> ${esc(WHY[bi])}</p><p><b>สปอนเซอร์ได้อะไรจากจุดนี้</b></p><ul>${BEN[bi].split(' | ').map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;}
 function showZ(n,m){hl.scale.set(m.geometry.parameters.width+0.6,1.2,m.geometry.parameters.depth+0.6);hl.position.copy(m.position);hl.visible=true;hlab.visible=false;$('info').innerHTML=`<button class="x" aria-label="ปิด">×</button><h2>${esc(n)}</h2><div class="t">Hall 3 · พื้นที่นิทรรศการ (ไม่ใช่บูธสปอนเซอร์)</div><p>จัดเป็นนิทรรศการ ยังไม่ได้แบ่งล็อกบูธ</p>`;}
-function intro(){hl.visible=false;hlab.visible=false;$('info').innerHTML=`<h2>กดหมุดเพื่อดูเหตุผล</h2><p>หมุดเลข 1-17 คือบูธสปอนเซอร์ ใช้เลขเดียวกับแผนที่ 2D ป้ายเป็นตัวย่อ (เช่น SIE = Siemens) รายการเหตุผลทั้งหมดอยู่ด้านขวา บูธสีขาวเล็กคือล็อกว่างสำหรับผู้ออกบูธทั่วไป ${blank.length} ล็อก ขนาด 3×3 ม.</p><p style="font-size:13px;color:#5a6470">ผังคร่าวๆ ตามขนาด Hall จริงของ KICE ตำแหน่งยังปรับได้</p>`}
+function intro(){hl.visible=false;hlab.visible=false;$('info').innerHTML=`<h2>กดหมุดเพื่อดูเหตุผล</h2><p>หมุดเลข 1-17 คือบูธสปอนเซอร์ ใช้เลขเดียวกับแผนที่ 2D ป้ายเป็นตัวย่อ (เช่น SIE = Siemens) กดปุ่ม "หมุดและเหตุผล" มุมขวาบนเพื่อเปิดรายการทั้งหมด บูธสีขาวเล็กคือล็อกว่างสำหรับผู้ออกบูธทั่วไป ${blank.length} ล็อก ขนาด 3×3 ม.</p><p style="font-size:13px;color:#5a6470">ผังคร่าวๆ ตามขนาด Hall จริงของ KICE ตำแหน่งยังปรับได้</p>`}
 $('info').addEventListener('click',e=>{if(e.target.closest('.x'))intro()});
 const hx=c=>'#'+c.toString(16).padStart(6,'0');
 $('plist').innerHTML=S.map(s=>`<li tabindex="0" data-i="${s[9]}"><span class="num" style="background:${hx(TIER[s[2]])}">${s[9]+1}</span><span><b>${esc(s[0])} · ${esc(s[1])}</b><br>${esc(WHY[s[9]])}</span></li>`).join('');
@@ -163,7 +163,7 @@ const flyTo=s=>{const[,, ,x,z]=s;V['_']=[[x,34,z+42],[x,0,z]];go('_')};
 const plk=e=>{const li=e.target.closest('li');if(!li)return;const s=S.find(q=>q[9]===+li.dataset.i);flyTo(s);showS(s)};
 $('plist').addEventListener('click',plk);$('plist').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();plk(e)}});
 $('tg').addEventListener('click',()=>{const c=$('side').classList.toggle('c');$('tg').setAttribute('aria-expanded',!c)});
-if(innerWidth<900){$('side').classList.add('c');$('tg').setAttribute('aria-expanded','false')}
+
 // legend
 $('legend').innerHTML=Object.entries(TIER).map(([k,c])=>`<span><i style="background:#${c.toString(16).padStart(6,'0')}"></i>${TN[k]}</span>`).join('')+'<span><i style="background:#fff"></i>บูธทั่วไป (ว่าง)</span>';
 // views
