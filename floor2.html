@@ -20,6 +20,7 @@ h1 small{display:block;font-size:12px;font-weight:400;color:#5a6470}
 .btns button.on{background:var(--ink);color:#fff}
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .btn2{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;background:#e3120b;color:#fff;font-weight:600;text-decoration:none}
+#info:empty{display:none}
 #info{position:fixed;left:14px;bottom:14px;width:min(420px,calc(100% - 28px));max-height:52vh;overflow:auto;background:var(--panel);padding:14px 16px;border-top:4px solid var(--ink);box-shadow:0 2px 12px #0002}
 #info h2{margin:0;font-size:20px;line-height:1.25}
 #info .t{font-size:13px;font-weight:600;margin:2px 0 6px}
@@ -89,7 +90,7 @@ document.querySelectorAll('#plist li').forEach(li=>li.classList.toggle('on',+li.
 $('info').innerHTML=`${X}<h2><span class="num" style="background:${c}">${n}</span>${esc(name)}</h2><div class="t" style="color:${c}">${esc(code)} · ระดับ ${tier}</div><p><b>ตำแหน่ง:</b> ${esc(where)}</p><p><b>ทำไมต้องตรงนี้:</b> ${esc(why)}</p><p><b>สปอนเซอร์ได้อะไรจากจุดนี้</b></p><ul>${ben.split(' | ').map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`}
 function showR(r){const [code,name,x0,z0,x1,z1,col,desc]=r;hl.scale.set(x1-x0,4,z1-z0);hl.position.set((x0+x1)/2,2,(z0+z1)/2);hl.visible=true;
 $('info').innerHTML=`${X}<h2>${esc(name)}</h2><div class="t" style="color:${col}">ห้องประชุมชั้น 2</div><ul>${desc.split(' | ').map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`}
-function intro(){hl.visible=false;document.querySelectorAll('#plist li').forEach(li=>li.classList.remove('on'));$('info').innerHTML=`<h2>กดห้องหรือหมุดเพื่อดูข้อมูล</h2><p>ห้องสีส้มคือห้องประชุม M1-M7 กดเพื่อดูว่าใช้ทำอะไร หมุด 18-21 คือจุดของสปอนเซอร์บนชั้น 2 (ต่อจากหมุด 1-17 ของชั้น 1)</p>`}
+function intro(){hl.visible=false;document.querySelectorAll('#plist li').forEach(li=>li.classList.remove('on'));$('info').innerHTML=''}
 $('info').addEventListener('click',e=>{if(e.target.closest('.x'))intro()});
 $('plist').innerHTML=S.map(s=>`<li tabindex="0" data-n="${s[9]}"><span class="num" style="background:${hx(TIER[s[2]])}">${s[9]}</span><span><b>${esc(s[0])} · ${esc(s[1])}</b><br>${esc(s[10])}</span></li>`).join('');
 const V={'ภาพรวม':[[63,62,108],[63,0,32]],'มุมบน':[[60,140,40],[60,0,34]],'ห้อง M1-M2':[[40,30,55],[40,0,12]],'ห้อง M3-M7':[[80,30,62],[80,0,12]]};

@@ -20,6 +20,7 @@ h1 small{display:block;font-size:12px;font-weight:400;color:#5a6470}
 .btns button.on{background:var(--ink);color:#fff}
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .btn2{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;background:#e3120b;color:#fff;font-weight:600;text-decoration:none}
+#info:empty{display:none}
 #info{position:fixed;left:14px;bottom:14px;width:min(420px,calc(100% - 28px));max-height:52vh;overflow:auto;background:var(--panel);padding:14px 16px;border-top:4px solid var(--ink);box-shadow:0 2px 12px #0002}
 #info h2{margin:0;font-size:20px;line-height:1.25}
 #info .t{font-size:13px;font-weight:600;margin:2px 0 6px}
@@ -163,7 +164,7 @@ function showS(s){const [code,name,tier,x,z,w,d,ht,where,bi]=s;hl.scale.set(w+0.
 const c='#'+TIER[tier].toString(16).padStart(6,'0');
 document.querySelectorAll('#plist li').forEach(li=>li.classList.toggle('on',+li.dataset.i===bi));$('info').innerHTML=`<button class="x" aria-label="ปิด">×</button><h2><span class="num" style="background:${c}">${bi+1}</span>${esc(name)}</h2><div class="t" style="color:${c}">${esc(code)} · ระดับ ${TN[tier]}</div><p><b>ตำแหน่ง:</b> ${esc(where)}</p><p><b>ทำไมต้องตรงนี้:</b> ${esc(WHY[bi])}</p><p><b>สปอนเซอร์ได้อะไรจากจุดนี้</b></p><ul>${BEN[bi].split(' | ').map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;}
 function showZ(n,m){hl.scale.set(m.geometry.parameters.width+0.6,1.2,m.geometry.parameters.depth+0.6);hl.position.copy(m.position);hl.visible=true;hlab.visible=false;$('info').innerHTML=`<button class="x" aria-label="ปิด">×</button><h2>${esc(n)}</h2><div class="t">Hall 3 · พื้นที่นิทรรศการ (ไม่ใช่บูธสปอนเซอร์)</div><p>จัดเป็นนิทรรศการ ยังไม่ได้แบ่งล็อกบูธ</p>`;}
-function intro(){hl.visible=false;hlab.visible=false;$('info').innerHTML=`<h2>กดหมุดเพื่อดูเหตุผล</h2><p>หมุดเลข 1-17 คือบูธสปอนเซอร์ ป้ายเป็นตัวย่อ (เช่น SIE = Siemens) กดปุ่ม "หมุดและเหตุผล" มุมขวาบนเพื่อเปิดรายการทั้งหมด บูธสีขาวเล็กคือล็อกว่างสำหรับผู้ออกบูธทั่วไป ${blank.length} ล็อก ขนาด 3×3 ม.</p><p style="font-size:13px;color:#5a6470">ผังคร่าวๆ ตามขนาด Hall จริงของ KICE ตำแหน่งยังปรับได้</p>`}
+function intro(){hl.visible=false;hlab.visible=false;$('info').innerHTML=''}
 $('info').addEventListener('click',e=>{if(e.target.closest('.x'))intro()});
 $('plist').innerHTML=S.map(s=>`<li tabindex="0" data-i="${s[9]}"><span class="num" style="background:${hx(TIER[s[2]])}">${s[9]+1}</span><span><b>${esc(s[0])} · ${esc(s[1])}</b><br>${esc(WHY[s[9]])}</span></li>`).join('');
 const flyTo=s=>{const[,, ,x,z]=s;V['_']=[[x,34,z+42],[x,0,z]];go('_')};
