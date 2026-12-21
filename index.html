@@ -50,7 +50,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <a class="btn2" href="floor2.html">ไปชั้น 2</a>
 </div>
 <div id="info"></div>
-<aside id="side" class="c"><button id="tg" aria-expanded="false">หมุดและเหตุผล (15)</button><div id="sbody"><ol id="plist"></ol><div class="legend" id="legend"></div></div></aside>
+<aside id="side" class="c"><button id="tg" aria-expanded="false">หมุดและเหตุผล (16)</button><div id="sbody"><ol id="plist"></ol><div class="legend" id="legend"></div></div></aside>
 <script src="three.min.js"></script>
 <script src="OrbitControls.js"></script>
 <script>
@@ -78,14 +78,14 @@ const S=[
 ['VTL','VitalLife (บำรุงราษฎร์)','Platinum',108.3,42.0,6,6,1.0,'ปากประตู Hall 3 · 36 ตร.ม.',11],
 ['SRI','รพ.ศรีนครินทร์ Mind & Sleep','Partner',8.5,10.5,10,7,1.0,'Hall 1 มุมหลังซ้าย (โซนเงียบ)',12],
 ['WALL','Sponsor Wall + ซุ้ม Presented by','Title',63.5,70.0,14,1,3.5,'Pre-function ตรงหน้าประตูหลัก',14],
+['AIS','AIS (Wi-Fi + ช่วยเหลือ)','Silver',36.0,68.0,4,3,1.0,'Pre-function หน้าประตู Hall 1',15],
 ['VSA','Visa (เติมเงิน/จ่ายแบบแตะ)','Silver',95.0,68.0,4,3,1.0,'Pre-function ทางไป Hall 2-3',16]
 ];
 const DN={};S.forEach((s,i)=>DN[s[9]]=i+1);
 // feature zones (non-sponsor, not booths)
 const Z=[
 ['Research Gallery (งานวิจัย 10 ชิ้น)',108.30,6.00,12.0,6.0,0xd9cde6],
-['World Longevity Pavilion (15 ประเทศ)',126.30,19.50,12.0,15.0,0xd9cde6],
-['Healing Arts',126.30,6.00,12.0,6.0,0xd9cde6]
+['World Longevity Pavilion (15 ประเทศ)',126.30,19.50,12.0,15.0,0xd9cde6]
 ];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -140,7 +140,7 @@ const ROWS=[[3,9],[12,18],[21,27],[30,36],[39,45]],COLS={1:[[2.5,14.5],[17.5,29.
 const blank=[],HL={1:'A',2:'B',3:'C'};
 const hit=(a,b,c,e)=>res.some(r=>a<r[1]-0.01&&b>r[0]+0.01&&c<r[3]-0.01&&e>r[2]+0.01);
 const inRes=(a,b,c,e)=>res.some(r=>!(b<=r[0]||a>=r[1]||e<=r[2]||c>=r[3]));
-const FULL=new Set(['1-4-0','1-3-3','1-2-3','1-3-1','2-2-0','2-2-1']);
+const FULL=new Set(['1-4-0','1-3-3','1-2-3','1-3-1','2-2-0']);
 [1,2,3].forEach(h=>{let n=0;ROWS.forEach(([z0,z1],ri)=>COLS[h].forEach(([x0,x1],ci)=>{const k=h+'-'+ri+'-'+ci;if(inRes(x0,x1,z0,z1))return;const two=FULL.has(k);for(let j=0;j<(two?2:1);j++)for(let i=0;i<4;i++){n++;blank.push({code:HL[h]+String(n).padStart(2,'0'),hall:h,x:x0+1.5+i*3,z:two?z0+1.5+j*3:z0+3})}}))});
 const bg=new THREE.BoxGeometry(2.9,0.3,2.9),bm=new THREE.MeshLambertMaterial({color:0xffffff});
 const IM=new THREE.InstancedMesh(bg,bm,blank.length),tmp=new THREE.Object3D();
